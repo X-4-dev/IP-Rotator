@@ -1,0 +1,131 @@
+services:
+  haproxy:
+    image: haproxy:2.8-alpine
+    container_name: ip_rotator-haproxy
+    ports:
+      - "100.64.10.26:3128:3128"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      vpn1: { condition: service_healthy }
+      vpn2: { condition: service_healthy }
+      vpn3: { condition: service_healthy }
+      vpn4: { condition: service_healthy }
+      vpn5: { condition: service_healthy }
+
+  vpn1:
+    image: linuxserver/wireguard
+    container_name: ip_rotator-vpn1
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes: [./wg1.conf:/config/wg_confs/wg0.conf]
+    environment: [PUID=1000, PGID=1000]
+    healthcheck:
+      test: ["CMD-SHELL", "for i in {1..3}; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  vpn2:
+    image: linuxserver/wireguard
+    container_name: ip_rotator-vpn2
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes: [./wg2.conf:/config/wg_confs/wg0.conf]
+    environment: [PUID=1000, PGID=1000]
+    healthcheck:
+      test: ["CMD-SHELL", "for i in {1..3}; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  vpn3:
+    image: linuxserver/wireguard
+    container_name: ip_rotator-vpn3
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes: [./wg3.conf:/config/wg_confs/wg0.conf]
+    environment: [PUID=1000, PGID=1000]
+    healthcheck:
+      test: ["CMD-SHELL", "for i in {1..3}; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  vpn4:
+    image: linuxserver/wireguard
+    container_name: ip_rotator-vpn4
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes: [./wg4.conf:/config/wg_confs/wg0.conf]
+    environment: [PUID=1000, PGID=1000]
+    healthcheck:
+      test: ["CMD-SHELL", "for i in {1..3}; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  vpn5:
+    image: linuxserver/wireguard
+    container_name: ip_rotator-vpn5
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes: [./wg5.conf:/config/wg_confs/wg0.conf]
+    environment: [PUID=1000, PGID=1000]
+    healthcheck:
+      test: ["CMD-SHELL", "for i in {1..3}; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  proxy1:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-proxy1
+    network_mode: "service:vpn1"
+    depends_on:
+      vpn1: { condition: service_healthy }
+
+  proxy2:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-proxy2
+    network_mode: "service:vpn2"
+    depends_on:
+      vpn2: { condition: service_healthy }
+
+  proxy3:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-proxy3
+    network_mode: "service:vpn3"
+    depends_on:
+      vpn3: { condition: service_healthy }
+
+  proxy4:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-proxy4
+    network_mode: "service:vpn4"
+    depends_on:
+      vpn4: { condition: service_healthy }
+
+  proxy5:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-proxy5
+    network_mode: "service:vpn5"
+    depends_on:
+      vpn5: { condition: service_healthy }
+
+  host-exit:
+    image: registry.example/tinyproxy:latest
+    container_name: ip_rotator-host-exit
+    restart: unless-stopped
+    volumes:
+      - ./tinyproxy-host.conf:/etc/tinyproxy/tinyproxy.conf:ro
