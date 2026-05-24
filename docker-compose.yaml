@@ -27,7 +27,7 @@ services:
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wg1.conf:/config/wg_confs/wg0.conf]
+    volumes: [./wireguard/wg1.conf:/config/wg_confs/wg0.conf]
     environment: [PUID=1000, PGID=1000]
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
@@ -43,7 +43,7 @@ services:
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wg2.conf:/config/wg_confs/wg0.conf]
+    volumes: [./wireguard/wg2.conf:/config/wg_confs/wg0.conf]
     environment: [PUID=1000, PGID=1000]
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
@@ -59,7 +59,7 @@ services:
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wg3.conf:/config/wg_confs/wg0.conf]
+    volumes: [./wireguard/wg3.conf:/config/wg_confs/wg0.conf]
     environment: [PUID=1000, PGID=1000]
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
@@ -75,7 +75,7 @@ services:
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wg4.conf:/config/wg_confs/wg0.conf]
+    volumes: [./wireguard/wg4.conf:/config/wg_confs/wg0.conf]
     environment: [PUID=1000, PGID=1000]
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
@@ -91,7 +91,7 @@ services:
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wg5.conf:/config/wg_confs/wg0.conf]
+    volumes: [./wireguard/wg5.conf:/config/wg_confs/wg0.conf]
     environment: [PUID=1000, PGID=1000]
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
