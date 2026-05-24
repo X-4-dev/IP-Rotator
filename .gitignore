@@ -1,0 +1,5 @@
+# WireGuard configs contain private keys — never commit them
+wg*.conf
+
+# IDE
+.idea/

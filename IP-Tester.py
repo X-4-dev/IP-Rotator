@@ -33,7 +33,6 @@ for i in range(30):
             # If it failed, wait 1 second before trying again (if we have retries left)
             if attempt < retries - 1:
                 time.sleep(1)
-            print(f"Request {i+1}: Request Exception")
 
     # If the inner loop finishes and success is still False, all retries failed
     if not success:
