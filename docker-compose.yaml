@@ -35,7 +35,7 @@ services:
       - ./wireguard/wg1.conf:/etc/wireguard/wg0.conf:ro
       - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
-      test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -k --max-time 5 -o /dev/null https://1.1.1.1/cdn-cgi/trace"]
       interval: 20s
       timeout: 10s
       retries: 3
@@ -52,7 +52,7 @@ services:
       - ./wireguard/wg2.conf:/etc/wireguard/wg0.conf:ro
       - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
-      test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -k --max-time 5 -o /dev/null https://1.1.1.1/cdn-cgi/trace"]
       interval: 20s
       timeout: 10s
       retries: 3
@@ -69,7 +69,7 @@ services:
       - ./wireguard/wg3.conf:/etc/wireguard/wg0.conf:ro
       - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
-      test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -k --max-time 5 -o /dev/null https://1.1.1.1/cdn-cgi/trace"]
       interval: 20s
       timeout: 10s
       retries: 3
@@ -86,7 +86,7 @@ services:
       - ./wireguard/wg4.conf:/etc/wireguard/wg0.conf:ro
       - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
-      test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -k --max-time 5 -o /dev/null https://1.1.1.1/cdn-cgi/trace"]
       interval: 20s
       timeout: 10s
       retries: 3
@@ -103,7 +103,7 @@ services:
       - ./wireguard/wg5.conf:/etc/wireguard/wg0.conf:ro
       - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
-      test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -k --max-time 5 -o /dev/null https://1.1.1.1/cdn-cgi/trace"]
       interval: 20s
       timeout: 10s
       retries: 3
