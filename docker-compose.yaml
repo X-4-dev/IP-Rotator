@@ -1,3 +1,12 @@
+# The vpn* and host-exit services all run the same combined image, built from
+# the Dockerfile in this directory (tinyproxy + wireguard):
+#
+#   docker build -t registry.example/proxy-vpn:latest .
+#   docker push registry.example/proxy-vpn:latest
+#
+# A vpn lane mounts a WireGuard config and tunnels its egress; host-exit mounts
+# no WG config and so egresses directly. HAProxy load-balances tinyproxy (:8888)
+# across all of them.
 services:
   haproxy:
     image: haproxy:2.8-alpine
@@ -13,22 +22,18 @@ services:
       vpn3: { condition: service_healthy }
       vpn4: { condition: service_healthy }
       vpn5: { condition: service_healthy }
-      proxy1: { condition: service_started }
-      proxy2: { condition: service_started }
-      proxy3: { condition: service_started }
-      proxy4: { condition: service_started }
-      proxy5: { condition: service_started }
       host-exit: { condition: service_started }
 
   vpn1:
-    image: linuxserver/wireguard
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-vpn1
     restart: unless-stopped
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wireguard/wg1.conf:/config/wg_confs/wg0.conf]
-    environment: [PUID=1000, PGID=1000]
+    volumes:
+      - ./wireguard/wg1.conf:/etc/wireguard/wg0.conf:ro
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
       interval: 20s
@@ -37,14 +42,15 @@ services:
       start_period: 40s
 
   vpn2:
-    image: linuxserver/wireguard
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-vpn2
     restart: unless-stopped
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wireguard/wg2.conf:/config/wg_confs/wg0.conf]
-    environment: [PUID=1000, PGID=1000]
+    volumes:
+      - ./wireguard/wg2.conf:/etc/wireguard/wg0.conf:ro
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
       interval: 20s
@@ -53,14 +59,15 @@ services:
       start_period: 40s
 
   vpn3:
-    image: linuxserver/wireguard
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-vpn3
     restart: unless-stopped
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wireguard/wg3.conf:/config/wg_confs/wg0.conf]
-    environment: [PUID=1000, PGID=1000]
+    volumes:
+      - ./wireguard/wg3.conf:/etc/wireguard/wg0.conf:ro
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
       interval: 20s
@@ -69,14 +76,15 @@ services:
       start_period: 40s
 
   vpn4:
-    image: linuxserver/wireguard
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-vpn4
     restart: unless-stopped
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wireguard/wg4.conf:/config/wg_confs/wg0.conf]
-    environment: [PUID=1000, PGID=1000]
+    volumes:
+      - ./wireguard/wg4.conf:/etc/wireguard/wg0.conf:ro
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
       interval: 20s
@@ -85,14 +93,15 @@ services:
       start_period: 40s
 
   vpn5:
-    image: linuxserver/wireguard
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-vpn5
     restart: unless-stopped
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
-    volumes: [./wireguard/wg5.conf:/config/wg_confs/wg0.conf]
-    environment: [PUID=1000, PGID=1000]
+    volumes:
+      - ./wireguard/wg5.conf:/etc/wireguard/wg0.conf:ro
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "for i in 1 2 3; do if nc -z -w3 1.1.1.1 443; then echo 'OK'; exit 0; else sleep 5; fi; done; exit 1"]
       interval: 20s
@@ -100,58 +109,8 @@ services:
       retries: 3
       start_period: 40s
 
-  proxy1:
-    image: registry.example/tinyproxy:latest
-    container_name: ip_rotator-proxy1
-    restart: unless-stopped
-    network_mode: "service:vpn1"
-    volumes:
-      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
-    depends_on:
-      vpn1: { condition: service_healthy }
-
-  proxy2:
-    image: registry.example/tinyproxy:latest
-    container_name: ip_rotator-proxy2
-    restart: unless-stopped
-    network_mode: "service:vpn2"
-    volumes:
-      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
-    depends_on:
-      vpn2: { condition: service_healthy }
-
-  proxy3:
-    image: registry.example/tinyproxy:latest
-    container_name: ip_rotator-proxy3
-    restart: unless-stopped
-    network_mode: "service:vpn3"
-    volumes:
-      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
-    depends_on:
-      vpn3: { condition: service_healthy }
-
-  proxy4:
-    image: registry.example/tinyproxy:latest
-    container_name: ip_rotator-proxy4
-    restart: unless-stopped
-    network_mode: "service:vpn4"
-    volumes:
-      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
-    depends_on:
-      vpn4: { condition: service_healthy }
-
-  proxy5:
-    image: registry.example/tinyproxy:latest
-    container_name: ip_rotator-proxy5
-    restart: unless-stopped
-    network_mode: "service:vpn5"
-    volumes:
-      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
-    depends_on:
-      vpn5: { condition: service_healthy }
-
   host-exit:
-    image: registry.example/tinyproxy:latest
+    image: registry.example/proxy-vpn:latest
     container_name: ip_rotator-host-exit
     restart: unless-stopped
     volumes:
