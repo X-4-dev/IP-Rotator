@@ -2,7 +2,6 @@
 # the Dockerfile in this directory (tinyproxy + wireguard):
 #
 #   docker build -t proxy-vpn:latest .
-#   docker push proxy-vpn:latest
 #
 # A vpn lane mounts a WireGuard config the manager generates and tunnels its
 # egress; la1/la2 mount an operator-owned config the manager never rewrites;

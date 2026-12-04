@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r manager/requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  # Builds both images as the README says. The VPN itself needs a real provider.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t proxy-vpn .
+      - run: docker build -t ip-rotator-manager ./manager
+      - run: docker compose config --quiet
+      - name: The proxy works without a VPN config
+        run: |
+          docker run -d --name proxy -p 127.0.0.1:8888:8888 proxy-vpn
+          sleep 3
+          curl -fsS -x http://127.0.0.1:8888 https://api.github.com/zen || { docker logs proxy; exit 1; }

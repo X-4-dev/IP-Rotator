@@ -15,7 +15,7 @@
 # the whole old file or the whole new one, never a torn one.
 #
 # Usage:  ./snapshot-state.sh
-# Cron:   0 * * * * /opt/seekr/tools/ip-rotator/snapshot-state.sh
+# Cron:   0 * * * * /opt/ip-rotator/snapshot-state.sh
 #
 # Environment:
 #   ROTATOR_DIR   compose directory             (default: this script's directory)

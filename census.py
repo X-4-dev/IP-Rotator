@@ -2,8 +2,8 @@
 
 Run on the host against ./state/rotator-state.json:
 
-    python tools/ip-rotator/census.py
-    python tools/ip-rotator/census.py --state path/to/rotator-state.json --csv out.csv
+    python census.py
+    python census.py --state path/to/rotator-state.json --csv out.csv
 
 The point is to answer one question before trusting the pool in production:
 how many endpoints are reliably usable, and is that comfortably more than

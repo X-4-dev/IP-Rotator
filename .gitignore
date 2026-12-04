@@ -1,5 +1,11 @@
-# WireGuard configs contain private keys — never commit them
+# Private keys and generated files: never commit these
+vpn-confs/
+vps-confs/
+wireguard/
+state/
 wg*.conf
 
-# IDE
+__pycache__/
+.pytest_cache/
+.venv/
 .idea/

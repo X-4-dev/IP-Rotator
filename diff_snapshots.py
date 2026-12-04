@@ -2,9 +2,9 @@
 
 Run on the host against a snapshot directory written by snapshot-state.sh:
 
-    python tools/ip-rotator/diff_snapshots.py
-    python tools/ip-rotator/diff_snapshots.py --dir state/snapshots
-    python tools/ip-rotator/diff_snapshots.py --from A.json.gz --to B.json.gz
+    python diff_snapshots.py
+    python diff_snapshots.py --dir state/snapshots
+    python diff_snapshots.py --from A.json.gz --to B.json.gz
 
 `rotator-state.json` is a cumulative accumulator that has been running across
 many sessions, so its own totals answer a different question than "what
